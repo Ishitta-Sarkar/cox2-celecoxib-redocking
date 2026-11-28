@@ -1,0 +1,11 @@
+{
+  "n_poses": 9,
+  "heavy_atoms_compared": 26,
+  "top_pose_affinity_kcal_mol": -12.263,
+  "top_pose_heavy_atom_rmsd_A": 0.509,
+  "lowest_rmsd_pose": 1,
+  "lowest_rmsd_A": 0.509,
+  "poses_within_2A": [
+    1
+  ]
+}
