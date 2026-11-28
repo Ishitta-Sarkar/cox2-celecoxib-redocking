@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Reproduce the whole redocking experiment end to end.
+# Reproduce the whole project end to end: redocking validation, then the
+# COX-1 / COX-2 selectivity comparison.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -18,7 +19,14 @@ if ! command -v vina >/dev/null && [ ! -x bin/vina ]; then
   chmod +x bin/vina
 fi
 
+# Stage 1: celecoxib redocking into COX-2 (validation)
 python scripts/01_prepare.py
 bash scripts/02_dock.sh
 python scripts/03_analyze.py
+
+# Stage 2: COX-1 vs COX-2 selectivity of the ligand panel
+python scripts/04_selectivity.py
+python scripts/05_selectivity_analysis.py
+
+# Tests
 python -m pytest -q tests

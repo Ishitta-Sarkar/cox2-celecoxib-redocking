@@ -158,19 +158,137 @@ whether other seeds, CPU counts or Vina builds give the same ranking.
   docking only. No dynamics simulation has been run, and no pose has been
   refined or rescored.
 
+## Selectivity: do Vina scores reproduce COX-2 selectivity?
+
+### Question
+
+Celecoxib and rofecoxib were designed to inhibit COX-2 over COX-1, while
+ibuprofen, naproxen and diclofenac are traditional NSAIDs that act on both
+isoforms, and aspirin is a covalent COX-1-leaning inhibitor. A natural test of a
+docking protocol is whether its scores recover this known ordering. If docking
+scores a compound more favourably at COX-2 than at COX-1, that is the direction
+expected for a coxib. Here I dock a six-compound panel into both isoforms and
+ask whether the scores separate the coxibs from the rest.
+
+### Method
+
+**Second target.** For COX-1 I used PDB 1EQG, the ovine (sheep) COX-1 structure
+with ibuprofen bound (X-ray, 2.61 Å). There is no human COX-1 crystal structure
+of comparable quality, so an ovine structure is the standard choice; ovine COX-1
+shares roughly 90% sequence identity with human COX-1, and the active-site
+residues are conserved, but it is not the human enzyme and the absolute scores
+should be read with that caveat. COX-2 is the same 3LN1 chain A used in the
+redocking above.
+
+**Panel.** celecoxib and rofecoxib (COX-2 selective), ibuprofen, naproxen and
+diclofenac (traditional NSAIDs), and aspirin. Each was built from its SMILES
+string, embedded and minimised with RDKit, and prepared with Meeko, exactly as
+in the redocking stage.
+
+**Docking.** Identical settings for both targets: a 22 Å cubic box centred on
+each structure's own crystallographic ligand (celecoxib for COX-2, ibuprofen
+for COX-1), exhaustiveness 32, energy range 20, seed 2026, rigid receptor
+prepared with Open Babel. For each ligand at each target I take the best (most
+negative) Vina score across the nine poses.
+
+**Selectivity index.** I define the index as the COX-1 score minus the COX-2
+score. Because Vina scores are negative, a compound that scores more favourably
+at COX-2 gives a positive index, which is the direction expected for a
+COX-2-selective drug.
+
+### Results
+
+| Ligand | COX-1 best (kcal/mol) | COX-2 best (kcal/mol) | Selectivity index (COX-1 − COX-2) | Experimental class |
+|---|---:|---:|---:|---|
+| celecoxib | −6.364 | −12.263 | +5.899 | COX-2 selective |
+| rofecoxib | −7.594 | −10.770 | +3.176 | COX-2 selective |
+| ibuprofen | −7.448 | −7.739 | +0.291 | non-selective / COX-1-leaning |
+| diclofenac | −8.315 | −8.445 | +0.130 | COX-2 preferential |
+| aspirin | −6.397 | −6.333 | −0.064 | COX-1 selective (covalent) |
+| naproxen | −8.766 | −8.221 | −0.545 | COX-1 preferential |
+
+The table is sorted by the docking selectivity index, from most to least
+COX-2-selective as predicted. The same numbers are in
+`selectivity/results/selectivity_summary.csv`.
+
+![COX-1 and COX-2 docking scores for the panel](selectivity/figures/cox1_cox2_scores.png)
+
+![Selectivity index per ligand](selectivity/figures/selectivity_index.png)
+
+### Comparison with experiment
+
+The experimental classes above follow the human whole-blood ranking of Warner
+et al. (1999), the standard reference for relative COX-1/COX-2 selectivity. I
+compare the ordering and the grouping, not absolute numbers, because measured
+selectivity ratios vary by one to two orders of magnitude between assays and are
+not on the same scale as a docking score.
+
+**The result is a partial success.** The one effect that matters clinically —
+the separation of the coxibs from the traditional NSAIDs — is reproduced
+cleanly. Celecoxib and rofecoxib have the two largest positive indices (+5.9 and
++3.2 kcal/mol), and both sit well above every non-selective compound, none of
+which exceeds +0.3. In other words, the docking correctly places both coxibs on
+the COX-2-selective side by a wide margin and leaves the traditional NSAIDs
+clustered around zero.
+
+**The finer ordering is not reproduced.** Within the non-selective group the
+scores are too close together to rank meaningfully, and where they do differ
+they disagree with experiment. Diclofenac, which is experimentally
+COX-2-preferential, comes out essentially neutral (+0.13) rather than clearly
+COX-2-leaning. Aspirin comes out neutral (−0.06), but aspirin is an irreversible,
+covalent COX-1 inhibitor and its selectivity arises from a mechanism that
+non-covalent docking cannot represent at all, so this value is not meaningful.
+Naproxen is the only traditional NSAID the docking places on the COX-1 side
+(−0.55), which happens to match its mild COX-1 preference. Within the two
+coxibs, the docking makes celecoxib more selective than rofecoxib; experimental
+rankings put the two close together and some assays rank rofecoxib the more
+selective of the pair, so this detail should not be over-read.
+
+So Vina scores reproduce the coarse, qualitative distinction between coxibs and
+traditional NSAIDs on this pair of structures, but they do not reliably rank
+selectivity within the non-selective series, and they cannot capture aspirin's
+covalent mechanism. This is the expected behaviour and is reported as it came
+out, with no tuning to improve the agreement.
+
+### Limitations specific to this comparison
+
+- **Cross-target scoring is the weakest use of a docking score.** Vina's scoring
+  function is an empirical approximation fitted to reproduce binding geometries
+  and, loosely, affinities; it is known to be poor at ranking affinities across
+  different chemical series and poorer still at comparing scores between two
+  different receptors. The selectivity index subtracts two such scores, so it
+  inherits the error of both. The coarse coxib/non-coxib separation survives
+  this; the fine ranking does not, which is consistent with the method's known
+  limits.
+- **Different structures, different species.** COX-2 is human (3LN1) and COX-1 is
+  ovine (1EQG), solved at different resolution and in complex with different
+  ligands, so the two receptors are not matched controls. A cleaner design would
+  dock into matched structures of both human isoforms.
+- **The receptors are rigid and stripped**, exactly as in the redocking stage:
+  heme, glycans, detergent and waters removed, automatic protonation. The COX-2
+  selectivity pocket in particular depends on side-chain positions that a rigid
+  receptor cannot adjust.
+- **One seed, one pose each.** Only the single best pose per ligand is used, and
+  the search is stochastic.
+- **Aspirin cannot be modelled here at all**, since it acetylates Ser530
+  covalently; its docking score reflects only weak non-covalent binding and
+  should be disregarded for selectivity.
+
 ## Repository layout
 
 ```
-run_all.sh              end-to-end workflow
+run_all.sh              end-to-end workflow (redocking, then selectivity)
 requirements.txt        pinned Python dependencies
-scripts/                preparation, docking and analysis scripts, parsing helpers
-tests/                  unit tests for the parsing helpers
-results/                Vina output, pose table, summary, docked poses
-figures/                the two figures shown above
+scripts/                preparation, docking, analysis and helper modules
+tests/                  unit tests for the parsing and selectivity helpers
+results/                redocking Vina output, pose table, summary, docked poses
+figures/                the two redocking figures
+selectivity/results/    panel scores, selectivity table and findings
+selectivity/figures/    the two selectivity figures
 ```
 
-`data/` (the downloaded PDB file), `prepared/` (receptor and ligand inputs) and
-`bin/` are regenerated by `run_all.sh` and are not tracked.
+`data/` (downloaded PDB files), `prepared/`, `selectivity/prepared/` and `bin/`
+are regenerated by `run_all.sh` and are not tracked.
 
 ## Author
 
@@ -204,6 +322,10 @@ MIT. See `LICENSE`.
   4-[5-(4-methylphenyl)-3-(trifluoromethyl)-1H-pyrazol-1-yl]benzenesulfonamide
   (SC-58635, celecoxib). *J. Med. Chem.* 40, 1347–1365 (1997).
   doi:10.1021/jm960803q
+- Warner, T. D. et al. Nonsteroid drug selectivities for cyclo-oxygenase-1
+  rather than cyclo-oxygenase-2 are associated with human gastrointestinal
+  toxicity: a full in vitro analysis. *Proc. Natl. Acad. Sci. USA* 96,
+  7563–7568 (1999). doi:10.1073/pnas.96.13.7563
 - O'Boyle, N. M. et al. Open Babel: an open chemical toolbox. *J. Cheminform.*
   3, 33 (2011). doi:10.1186/1758-2946-3-33
 - Meeko: preparation of small molecules for AutoDock (version 0.8.0), Forli
