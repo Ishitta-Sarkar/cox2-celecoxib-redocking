@@ -1,10 +1,10 @@
 # Redocking celecoxib into COX-2 (PDB 3LN1)
 
 A small, fully scripted redocking experiment: celecoxib is docked back into the
-active site of human COX-2 using AutoDock Vina, and the top-ranked pose is
-compared with the ligand position in the crystal structure. The whole workflow
-runs from a single script and every number below is produced by the code in
-this repository.
+active site of murine (mouse) COX-2 using AutoDock Vina, and the top-ranked
+pose is compared with the ligand position in the crystal structure. The whole
+workflow runs from a single script and every number below is produced by the
+code in this repository.
 
 ## Motivation
 
@@ -31,7 +31,10 @@ protocol, not a prediction.
 ## Methods
 
 **Structure.** PDB 3LN1 (X-ray, 2.40 Å) was downloaded from RCSB. Only chain A
-was used. The ligand is celecoxib, residue CEL 682 of chain A.
+was used. The ligand is celecoxib, residue CEL 682 of chain A. The protein in
+3LN1 is murine COX-2 (*Mus musculus*, UniProt Q05769), not the human enzyme; its
+sequence is 86.8% identical to human COX-2 (UniProt P35354). The results below
+are for the murine protein and are not assumed to transfer to human COX-2.
 
 **Receptor.** The ATOM records of chain A were extracted and converted to PDBQT
 with Open Babel (hydrogens added at pH 7.4, Gasteiger charges, rigid
@@ -172,13 +175,15 @@ ask whether the scores separate the coxibs from the rest.
 
 ### Method
 
-**Second target.** For COX-1 I used PDB 1EQG, the ovine (sheep) COX-1 structure
+**Second target.** The COX-1 reference here is a single structure, and the
+choice matters (see the section on the COX-1 reference structure below). I used
+PDB 1EQG, the ovine (sheep) COX-1 structure
 with ibuprofen bound (X-ray, 2.61 Å). There is no human COX-1 crystal structure
 of comparable quality, so an ovine structure is the standard choice; ovine COX-1
 shares roughly 90% sequence identity with human COX-1, and the active-site
 residues are conserved, but it is not the human enzyme and the absolute scores
-should be read with that caveat. COX-2 is the same 3LN1 chain A used in the
-redocking above.
+should be read with that caveat. COX-2 is the same murine 3LN1 chain A used in
+the redocking above, so neither receptor is human.
 
 **Panel.** celecoxib and rofecoxib (COX-2 selective), ibuprofen, naproxen and
 diclofenac (traditional NSAIDs), and aspirin. Each was built from its SMILES
@@ -203,17 +208,52 @@ COX-2-selective drug.
 | celecoxib | −6.364 | −12.263 | +5.899 | COX-2 selective |
 | rofecoxib | −7.594 | −10.770 | +3.176 | COX-2 selective |
 | ibuprofen | −7.448 | −7.739 | +0.291 | non-selective / COX-1-leaning |
-| diclofenac | −8.315 | −8.445 | +0.130 | COX-2 preferential |
+| diclofenac | −8.315 | −8.445 | +0.130 | poor selectivity (IC50 ratio ≈ 0.5) |
 | aspirin | −6.397 | −6.333 | −0.064 | COX-1 selective (covalent) |
 | naproxen | −8.766 | −8.221 | −0.545 | COX-1 preferential |
 
-The table is sorted by the docking selectivity index, from most to least
-COX-2-selective as predicted. The same numbers are in
+All values in the table use 1EQG as the COX-1 structure. The table is sorted by
+the docking selectivity index, from most to least COX-2-selective as predicted.
+The same numbers are in
 `selectivity/results/selectivity_summary.csv`.
 
 ![COX-1 and COX-2 docking scores for the panel](selectivity/figures/cox1_cox2_scores.png)
 
 ![Selectivity index per ligand](selectivity/figures/selectivity_index.png)
+
+### Dependence on the COX-1 reference structure
+
+Using 1EQG alone as the COX-1 reference overstates celecoxib's apparent COX-2
+preference. 1EQG is solved with ibuprofen, not celecoxib. The follow-up study
+([cox-selectivity-crossdocking](https://github.com/Ishitta-Sarkar/cox-selectivity-crossdocking)) docked celecoxib into five ovine COX-1
+structures. Against the COX-2 score of −12.263 kcal/mol the index (COX-1 score
+minus COX-2 score, as defined above) is:
+
+| COX-1 structure | Bound ligand | Celecoxib score (kcal/mol) | Index (COX-1 − COX-2) |
+|---|---|---:|---:|
+| 1EQG | ibuprofen | −6.364 | +5.90 |
+| 3KK6 | celecoxib | −10.658 | +1.61 |
+| 3N8Y | diclofenac | −5.335 | +6.93 |
+| 1EQH | flurbiprofen | −6.574 | +5.69 |
+| 4O1Z | meloxicam | −7.638 | +4.63 |
+
+The better-matched reference is 3KK6, the COX-1 structure solved with celecoxib
+itself. With it the index is +1.61 kcal/mol, not the +5.90 obtained with 1EQG
+(in the sign convention of the cross-docking repository, which subtracts COX-1
+from COX-2, these are −1.61 and −5.90). Across the five COX-1 structures the
+index ranges from +1.61 to +6.93 kcal/mol, so the choice of a single COX-1
+structure changes the apparent selectivity by more than 5 kcal/mol. A
+difference between two docking scores against two single structures is
+therefore not a reliable measure of selectivity. The full analysis, with nine
+ligands, five COX-1 and nine COX-2 structures and three random seeds, is in the
+cross-docking repository. Averaged over all structures it finds a weak,
+non-significant correlation between docking-score differences and the measured
+whole-blood selectivity ratios (Spearman ρ = 0.23, p = 0.55, n = 9).
+
+The values for the other ligands in the table above differ by up to about
+0.23 kcal/mol from the corresponding entries of the cross-docking repository
+(aspirin is not in that panel). I did not trace the source of these small
+differences; the celecoxib values are identical in both.
 
 ### Comparison with experiment
 
@@ -223,19 +263,22 @@ compare the ordering and the grouping, not absolute numbers, because measured
 selectivity ratios vary by one to two orders of magnitude between assays and are
 not on the same scale as a docking score.
 
-**The result is a partial success.** The one effect that matters clinically —
-the separation of the coxibs from the traditional NSAIDs — is reproduced
-cleanly. Celecoxib and rofecoxib have the two largest positive indices (+5.9 and
-+3.2 kcal/mol), and both sit well above every non-selective compound, none of
-which exceeds +0.3. In other words, the docking correctly places both coxibs on
-the COX-2-selective side by a wide margin and leaves the traditional NSAIDs
-clustered around zero.
+**On this single pair of structures the coxibs separate from the rest, but the
+result is not robust.** With 1EQG as the COX-1 reference, celecoxib and
+rofecoxib have the two largest positive indices (+5.9 and +3.2 kcal/mol), and
+every non-selective compound has an index of +0.3 or below. That is what this one
+pair of structures gives. As shown above, the celecoxib figure falls to +1.6
+kcal/mol with the better-matched COX-1 structure 3KK6, and in the cross-docking
+study the 3LN1 − 1EQG difference used here correlates only weakly with the
+Warner et al. ratios (Spearman ρ = 0.43, p = 0.24, n = 9). The separation seen
+in the table should not be read as evidence that the protocol measures
+selectivity.
 
 **The finer ordering is not reproduced.** Within the non-selective group the
-scores are too close together to rank meaningfully, and where they do differ
-they disagree with experiment. Diclofenac, which is experimentally
-COX-2-preferential, comes out essentially neutral (+0.13) rather than clearly
-COX-2-leaning. Aspirin comes out neutral (−0.06), but aspirin is an irreversible,
+scores are too close together to rank meaningfully. Diclofenac comes out
+essentially neutral (+0.13), which is consistent with its poor selectivity in
+the whole-blood assay (COX-2/COX-1 IC50 ratio about 0.5; Warner et al., 1999).
+Aspirin also comes out neutral (−0.06), but aspirin is an irreversible,
 covalent COX-1 inhibitor and its selectivity arises from a mechanism that
 non-covalent docking cannot represent at all, so this value is not meaningful.
 Naproxen is the only traditional NSAID the docking places on the COX-1 side
@@ -244,10 +287,10 @@ coxibs, the docking makes celecoxib more selective than rofecoxib; experimental
 rankings put the two close together and some assays rank rofecoxib the more
 selective of the pair, so this detail should not be over-read.
 
-So Vina scores reproduce the coarse, qualitative distinction between coxibs and
-traditional NSAIDs on this pair of structures, but they do not reliably rank
-selectivity within the non-selective series, and they cannot capture aspirin's
-covalent mechanism. This is the expected behaviour and is reported as it came
+So on this pair of structures Vina scores separate the coxibs from the
+traditional NSAIDs, but that separation depends on the choice of COX-1
+structure, the scores do not rank selectivity within the non-selective series,
+and they cannot capture aspirin's covalent mechanism. This is reported as it came
 out, with no tuning to improve the agreement.
 
 ### Limitations specific to this comparison
@@ -257,13 +300,21 @@ out, with no tuning to improve the agreement.
   and, loosely, affinities; it is known to be poor at ranking affinities across
   different chemical series and poorer still at comparing scores between two
   different receptors. The selectivity index subtracts two such scores, so it
-  inherits the error of both. The coarse coxib/non-coxib separation survives
-  this; the fine ranking does not, which is consistent with the method's known
-  limits.
-- **Different structures, different species.** COX-2 is human (3LN1) and COX-1 is
+  inherits the error of both. The apparent coxib/non-coxib separation holds
+  only for the pair of structures used here and is not robust to the choice of
+  COX-1 structure (see above); the fine ranking does not hold at all, which is
+  consistent with the method's known limits.
+- **One COX-1 structure.** Everything in the selectivity table rests on a single
+  COX-1 structure (1EQG). Against the better-matched 3KK6 the celecoxib index
+  falls from +5.90 to +1.61 kcal/mol, and across five COX-1 structures it spans
+  +1.61 to +6.93. Single-structure score differences are not a reliable
+  selectivity measure; see the section on the COX-1 reference structure and the
+  [cross-docking study](https://github.com/Ishitta-Sarkar/cox-selectivity-crossdocking).
+- **Different structures, different species.** COX-2 is murine (3LN1) and COX-1 is
   ovine (1EQG), solved at different resolution and in complex with different
-  ligands, so the two receptors are not matched controls. A cleaner design would
-  dock into matched structures of both human isoforms.
+  ligands, so the two receptors are not matched controls and neither is human. A
+  cleaner design would use several structures of each isoform, as the
+  cross-docking study does.
 - **The receptors are rigid and stripped**, exactly as in the redocking stage:
   heme, glycans, detergent and waters removed, automatic protonation. The COX-2
   selectivity pocket in particular depends on side-chain positions that a rigid
