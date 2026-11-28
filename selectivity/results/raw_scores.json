@@ -1,0 +1,62 @@
+{
+  "celecoxib": {
+    "COX2": {
+      "best_affinity": -12.263,
+      "n_poses": 9
+    },
+    "COX1": {
+      "best_affinity": -6.364,
+      "n_poses": 9
+    }
+  },
+  "rofecoxib": {
+    "COX2": {
+      "best_affinity": -10.77,
+      "n_poses": 9
+    },
+    "COX1": {
+      "best_affinity": -7.594,
+      "n_poses": 9
+    }
+  },
+  "ibuprofen": {
+    "COX2": {
+      "best_affinity": -7.739,
+      "n_poses": 9
+    },
+    "COX1": {
+      "best_affinity": -7.448,
+      "n_poses": 9
+    }
+  },
+  "naproxen": {
+    "COX2": {
+      "best_affinity": -8.221,
+      "n_poses": 9
+    },
+    "COX1": {
+      "best_affinity": -8.766,
+      "n_poses": 9
+    }
+  },
+  "diclofenac": {
+    "COX2": {
+      "best_affinity": -8.445,
+      "n_poses": 9
+    },
+    "COX1": {
+      "best_affinity": -8.315,
+      "n_poses": 9
+    }
+  },
+  "aspirin": {
+    "COX2": {
+      "best_affinity": -6.333,
+      "n_poses": 9
+    },
+    "COX1": {
+      "best_affinity": -6.397,
+      "n_poses": 9
+    }
+  }
+}

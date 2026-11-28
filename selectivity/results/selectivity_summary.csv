@@ -1,0 +1,7 @@
+ligand,cox1_best_kcal_mol,cox2_best_kcal_mol,selectivity_index_cox1_minus_cox2,experimental_class
+celecoxib,-6.364,-12.263,5.899,COX-2 selective
+rofecoxib,-7.594,-10.77,3.176,COX-2 selective
+ibuprofen,-7.448,-7.739,0.291,non-selective / COX-1-leaning
+diclofenac,-8.315,-8.445,0.13,COX-2 preferential
+aspirin,-6.397,-6.333,-0.064,COX-1 selective (covalent)
+naproxen,-8.766,-8.221,-0.545,COX-1 preferential

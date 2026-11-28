@@ -1,0 +1,21 @@
+{
+  "docked_order_most_to_least_cox2_selective": [
+    "celecoxib",
+    "rofecoxib",
+    "ibuprofen",
+    "diclofenac",
+    "aspirin",
+    "naproxen"
+  ],
+  "selectivity_index": {
+    "celecoxib": 5.899,
+    "rofecoxib": 3.176,
+    "ibuprofen": 0.291,
+    "diclofenac": 0.13,
+    "aspirin": -0.064,
+    "naproxen": -0.545
+  },
+  "coxibs_rank_above_all_non_selective": true,
+  "min_coxib_index": 3.176,
+  "max_non_selective_index": 0.291
+}
